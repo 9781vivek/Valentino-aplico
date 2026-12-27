@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: valentino-aplico
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_TO_EMAIL
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: SENDER_NAME
+        sync: false
