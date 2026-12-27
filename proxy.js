@@ -26,6 +26,7 @@ if (!SECRET.resendApiKey) {
 // ─── SERVER ───────────────────────────────────────────────────────────────────
 const server = http.createServer((req, res) => {
   const origin = req.headers['origin'] || '';
+  const pathname = new URL(req.url, 'http://localhost').pathname;
 
   // CORS headers
   res.setHeader('Access-Control-Allow-Origin', origin || '*');
@@ -35,7 +36,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
   // Serve the HTML page on the root URL
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+  if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
     const fs = require('fs');
     const path = require('path');
     fs.readFile(path.join(__dirname, 'love-experiment.html'), (err, content) => {
@@ -47,7 +48,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Serve config.js so the page can load it
-  if (req.method === 'GET' && req.url === '/config.js') {
+  if (req.method === 'GET' && pathname === '/config.js') {
     const fs = require('fs');
     const path = require('path');
     fs.readFile(path.join(__dirname, 'config.js'), 'utf8', (err, content) => {
@@ -68,7 +69,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method !== 'POST' || (req.url !== '/send' && req.url !== '/api/send')) {
+  if (req.method !== 'POST' || (pathname !== '/send' && pathname !== '/api/send')) {
     res.writeHead(404); res.end(); return;
   }
 

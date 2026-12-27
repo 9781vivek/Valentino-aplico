@@ -22,6 +22,7 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Manrope', sans-serif; background: var(--surface); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    body, .screen, .card, .btn, .char-svg { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     h1, h2, h3 { font-family: 'Sora', sans-serif; }
 
     .bg-gradient {
@@ -38,6 +39,11 @@
       flex-direction: column; padding: 2rem 1rem; text-align: center;
     }
     .screen.active { display: flex; }
+    .screen.active > .card,
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .card {
       background: var(--panel); border: 1.5px solid var(--border);
@@ -78,40 +84,51 @@
     .btn-primary:hover { box-shadow: 0 10px 30px rgba(233,30,140,0.45); }
     .btn-outline { background: transparent; border: 2px solid var(--brand); color: var(--brand); }
     .btn-outline:hover { background: var(--brand-soft); }
+    .btn[hidden] { display: none; }
 
-    /* GAME */
-    #screen-game { padding: 0; }
-    #game-canvas-wrap { position: relative; width: 100%; height: 100vh; overflow: hidden; cursor: crosshair; }
-    #game-hud {
-      position: absolute; top: 0; left: 0; right: 0;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1.2rem 2rem; background: rgba(255,255,255,0.85);
-      backdrop-filter: blur(12px); border-bottom: 1.5px solid var(--border);
-      z-index: 5; font-family: 'Sora', sans-serif;
+    .name-form {
+      display: flex; flex-direction: column; gap: 0.75rem;
+      width: 100%; margin: 0 auto 0.25rem;
     }
-    .score-box { display: flex; align-items: center; gap: 0.5rem; font-size: 1.4rem; font-weight: 800; color: var(--brand); }
-    .timer-box { font-size: 1.1rem; font-weight: 700; color: var(--ink); background: var(--brand-soft); padding: 0.4rem 1.2rem; border-radius: 50px; }
-    #game-hint {
-      position: absolute; bottom: 6rem; left: 50%; transform: translateX(-50%);
-      background: rgba(255,255,255,0.9); backdrop-filter: blur(8px);
-      border: 1.5px solid var(--border); border-radius: 50px;
-      padding: 0.7rem 1.8rem; font-size: 0.9rem; font-weight: 600; color: var(--brand);
-      opacity: 0; transition: opacity 0.4s; z-index: 5;
+    .name-label { font-size: 0.78rem; font-weight: 800; color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; }
+    .name-input {
+      width: 100%; min-height: 52px; border: 2px solid var(--border); border-radius: 14px;
+      background: #fffafd; color: var(--ink); font: 700 1rem 'Sora', sans-serif;
+      text-align: center; outline: none; padding: 0.75rem 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
     }
-    #game-hint.show { opacity: 1; }
-    .floating-heart-el {
-      position: absolute; font-size: 2.8rem; cursor: pointer; user-select: none;
-      transition: transform 0.15s; animation: floatUp linear forwards; z-index: 4;
-      filter: drop-shadow(0 2px 8px rgba(233,30,140,0.3));
-    }
-    @keyframes floatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-120vh); } }
-    .pop-text { position: absolute; font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 800; color: var(--brand); pointer-events: none; animation: popOut 0.8s ease-out forwards; z-index: 6; }
-    @keyframes popOut { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-60px) scale(1.3); } }
+    .name-input:focus { border-color: var(--brand); box-shadow: 0 0 0 5px var(--brand-soft); transform: scale(1.01); }
+    .name-input::placeholder { color: #bd9db6; font-weight: 500; }
+    .name-error { min-height: 1.2rem; color: #c2185b; font-size: 0.78rem; font-weight: 700; }
+    .quiz-buttons { display: grid; grid-template-columns: 1fr; width: 100%; }
+    .quiz-buttons .btn { width: 100%; justify-content: center; white-space: normal; min-height: 52px; }
+
+    /* LOVE GARDEN */
+    .love-garden { position: relative; height: 260px; margin: 1.1rem 0; overflow: hidden; border: 1px solid #f4d8e6; border-radius: 22px; background: linear-gradient(180deg, #fff8fc 0%, #fff0f7 65%, #e8f7e8 65%, #d7efd6 100%); }
+    .love-garden::before { content: ''; position: absolute; width: 150%; height: 70px; left: -25%; bottom: -34px; border-radius: 50%; background: #c5e7c4; }
+    .garden-sparkle { position: absolute; font-size: 1.1rem; opacity: 0.7; animation: sparkle 2.8s ease-in-out infinite alternate; }
+    .garden-sparkle:nth-child(1) { left: 12%; top: 16%; }
+    .garden-sparkle:nth-child(2) { right: 15%; top: 23%; animation-delay: 0.8s; }
+    .garden-sparkle:nth-child(3) { left: 48%; top: 8%; animation-delay: 1.3s; }
+    @keyframes sparkle { from { transform: scale(0.75) rotate(-12deg); opacity: 0.35; } to { transform: scale(1.15) rotate(12deg); opacity: 0.9; } }
+    .garden-bud { position: absolute; z-index: 1; display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: transparent; font-size: 2.2rem; cursor: pointer; transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1), filter 0.3s; touch-action: manipulation; }
+    .garden-bud:hover { transform: translateY(-5px) scale(1.08); }
+    .garden-bud.bloomed { transform: scale(1.25) rotate(-8deg); filter: drop-shadow(0 5px 8px rgba(233, 30, 140, 0.28)); animation: bloomPop 0.45s cubic-bezier(0.2, 1.7, 0.5, 1); }
+    .garden-bud:nth-of-type(1) { left: 10%; top: 48%; }
+    .garden-bud:nth-of-type(2) { left: 29%; top: 66%; }
+    .garden-bud:nth-of-type(3) { left: 47%; top: 45%; }
+    .garden-bud:nth-of-type(4) { left: 65%; top: 65%; }
+    .garden-bud:nth-of-type(5) { left: 81%; top: 47%; }
+    @keyframes bloomPop { 0% { transform: scale(0.5) rotate(-25deg); } 75% { transform: scale(1.4) rotate(6deg); } 100% { transform: scale(1.25) rotate(-8deg); } }
+    .garden-progress { height: 7px; background: var(--brand-soft); border-radius: 50px; overflow: hidden; }
+    .garden-progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #ff8bbd, var(--brand)); border-radius: inherit; transition: width 0.35s ease; }
+    #garden-note { min-height: 3.2em; margin: 1rem 0 0.6rem; color: var(--brand); font: 700 0.95rem/1.5 'Sora', sans-serif; }
+    .garden-result { padding: 1rem; margin: 1.1rem 0; border-radius: 16px; background: linear-gradient(135deg, #fff2f9, #fff7ec); line-height: 1.7; }
 
     /* CHARACTERS & ANIMATIONS */
     .dancer-stage { height: 180px; width: 100%; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 1.5rem; overflow: visible; position: relative; }
     .char-container { position: relative; display: flex; align-items: flex-end; gap: 10px; }
-    .char-svg { width: 110px; height: 160px; overflow: visible; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1)); }
+    .char-svg { width: 110px; height: 160px; overflow: visible; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1)); will-change: transform; }
 
     /* Poses */
     .pose-wave .char-arm-right { transform-box: fill-box; transform-origin: top left; animation: waveAction 0.6s ease-in-out infinite alternate; }
@@ -125,10 +142,23 @@
     .pose-think .char-arm-right { transform-box: fill-box; transform-origin: top left; transform: rotate(-100deg) translateY(-5px); animation: scratchAction 0.8s ease-in-out infinite alternate; }
     @keyframes scratchAction { from { transform: rotate(-95deg); } to { transform: rotate(-105deg); } }
 
-    .pose-hug .char-container { gap: -30px; }
-    .pose-hug .char-vivek { transform: translateX(25px); }
-    .pose-hug .char-meenal { transform: translateX(-25px); }
-    .pose-hug .char-arm { transform: rotate(40deg); }
+    .pose-hug .char-container { gap: 0; }
+    .pose-hug .char-vivek { animation: hugSwayLeft 2.4s ease-in-out infinite; }
+    .pose-hug .char-meenal { animation: hugSwayRight 2.4s ease-in-out infinite; }
+    .pose-hug .char-vivek .char-arm-right { transform-box: fill-box; transform-origin: top left; animation: hugArmRight 2.4s ease-in-out infinite alternate; }
+    .pose-hug .char-meenal .char-arm-left { transform-box: fill-box; transform-origin: top right; animation: hugArmLeft 2.4s ease-in-out infinite alternate; }
+    .pose-hug .char-vivek .char-arm-left { transform-box: fill-box; transform-origin: top right; transform: rotate(-12deg); }
+    .pose-hug .char-meenal .char-arm-right { transform-box: fill-box; transform-origin: top left; transform: rotate(12deg); }
+    @keyframes hugSwayLeft {
+      0%, 100% { transform: translateX(27px) rotate(0); }
+      50% { transform: translateX(32px) rotate(2deg); }
+    }
+    @keyframes hugSwayRight {
+      0%, 100% { transform: translateX(-27px) rotate(0); }
+      50% { transform: translateX(-32px) rotate(-2deg); }
+    }
+    @keyframes hugArmRight { from { transform: rotate(-12deg); } to { transform: rotate(2deg); } }
+    @keyframes hugArmLeft { from { transform: rotate(-2deg); } to { transform: rotate(12deg); } }
 
     .pose-hold-hands .char-container { gap: 5px; }
     .pose-hold-hands .char-arm-inner { transform: rotate(15deg); }
@@ -154,6 +184,32 @@
     @keyframes blink { 0%,100%{opacity:0.2} 50%{opacity:1} }
     .confetti-piece { position: fixed; pointer-events: none; z-index: 200; animation: confettiFall linear forwards; }
     @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+    @media (max-width: 600px) {
+      .screen { padding: 1rem 0.75rem; }
+      .card { max-height: calc(100vh - 2rem); overflow-y: auto; border-radius: 18px; padding: 1.35rem 1rem; }
+      .dancer-stage { height: 140px; margin-bottom: 0.75rem; }
+      .char-svg { width: 92px; height: 132px; }
+      .tag { margin-bottom: 0.85rem; }
+      .screen-sub { margin-bottom: 1rem; line-height: 1.45; }
+      .btn { width: 100%; min-height: 52px; justify-content: center; padding: 0.8rem 1rem; }
+      .love-garden { height: 230px; }
+      .garden-bud { width: 52px; height: 52px; font-size: 2rem; }
+      .modal-box { border-radius: 18px; padding: 1.5rem 1rem; }
+      .modal-box > div { flex-direction: column; }
+      .theatre-msg { font-size: 1.05rem; }
+    }
+
+    @media (max-height: 700px) {
+      .dancer-stage { height: 120px; }
+      .char-svg { height: 112px; }
+      .card { padding-top: 1rem; padding-bottom: 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      #hearts-canvas { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -172,44 +228,49 @@
   <div class="card">
     <div id="landing-stage" class="dancer-stage pose-wave"></div>
     <div class="tag">🧪 Official Science Lab</div>
-    <h1 class="screen-title">Welcome <span class="recipient-first">Subject</span> 👋</h1>
-    <p class="screen-sub">Our sensors detect a person of high-interest. Please step into the scanner for a full emotional audit.</p>
-    <button class="btn btn-primary" id="btn-start">Step Into The Scanner 🚀</button>
+    <h1 class="screen-title" id="landing-title">Welcome, beautiful human 👋</h1>
+    <p class="screen-sub">Our sensors found someone special. What should we call you during this little love experiment?</p>
+    <form class="name-form" id="name-form" autocomplete="on">
+      <label class="name-label" for="player-name">Your name</label>
+      <input class="name-input" id="player-name" name="name" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" enterkeyhint="go">
+      <div class="name-error" id="name-error" role="alert"></div>
+      <button class="btn btn-primary" id="btn-start" type="submit">Step Into The Scanner 🚀</button>
+    </form>
   </div>
 </section>
 
-<!-- SCREEN 2: GAME -->
+<!-- SCREEN 2: LOVE GARDEN -->
 <section id="screen-game" class="screen">
-  <div id="game-canvas-wrap">
-    <div id="game-hud">
-      <div class="score-box">❤️ <span id="score-display">0</span></div>
-      <div class="timer-box">⏱️ <span id="timer-display">25</span>s</div>
+  <div class="card">
+    <div class="tag">🌷 A tiny moment for you</div>
+    <h2 class="screen-title" id="garden-title">Let’s grow something lovely</h2>
+    <p class="screen-sub">Tap the little buds and watch your garden bloom. Each flower has a note for you.</p>
+    <div class="garden-progress" role="progressbar" aria-label="Flowers bloomed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+      <div class="garden-progress-fill" id="garden-progress"></div>
     </div>
-    <div id="game-hint"></div>
+    <div class="love-garden" id="love-garden" aria-label="A little garden with five buds to bloom">
+      <span class="garden-sparkle" aria-hidden="true">✨</span>
+      <span class="garden-sparkle" aria-hidden="true">💫</span>
+      <span class="garden-sparkle" aria-hidden="true">✦</span>
+      <button class="garden-bud" type="button" aria-label="Bloom flower 1" aria-pressed="false">🌱</button>
+      <button class="garden-bud" type="button" aria-label="Bloom flower 2" aria-pressed="false">🌱</button>
+      <button class="garden-bud" type="button" aria-label="Bloom flower 3" aria-pressed="false">🌱</button>
+      <button class="garden-bud" type="button" aria-label="Bloom flower 4" aria-pressed="false">🌱</button>
+      <button class="garden-bud" type="button" aria-label="Bloom flower 5" aria-pressed="false">🌱</button>
+    </div>
+    <p id="garden-note" aria-live="polite">A little tap is all it takes to help the first one bloom 🌱</p>
+    <button class="btn btn-primary" id="btn-garden-finish" type="button" hidden>Open your little love note 💌</button>
   </div>
 </section>
 
 <!-- SCREEN 3: RESULT -->
 <section id="screen-result" class="screen">
   <div class="card">
-    <div class="tag">📊 Analysis Result</div>
-    <h2 class="screen-title">Scan Complete.</h2>
-    <div class="big-number" id="result-score">0</div>
-    <p class="screen-sub">Pure love units detected.<br><strong>Status: Adorable level critical!</strong></p>
-    <div id="result-loading" class="screen-sub" style="font-style:italic;">Processing...</div>
-    <button class="btn btn-primary" id="btn-to-quiz">Proceed to Phase 2 🧬</button>
-  </div>
-</section>
-
-<!-- SCREEN 4: QUIZ -->
-<section id="screen-quiz" class="screen">
-  <div class="card">
-    <div id="quiz-stage" class="dancer-stage pose-default"></div>
-    <div class="progress-wrap"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
-    <h2 class="screen-title" id="quiz-question">Question?</h2>
-    <p class="screen-sub" id="quiz-sub"></p>
-    <div id="quiz-options" class="quiz-buttons" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
-    <div id="quiz-response" style="margin-top:1.5rem;color:var(--brand);font-weight:600;min-height:1.5rem;"></div>
+    <div class="tag">🌸 Look what you grew</div>
+    <h2 class="screen-title">A garden full of little reminders</h2>
+    <p class="screen-sub">A few tiny flowers, and a whole lot of love.</p>
+    <div class="garden-result" id="garden-result"></div>
+    <button class="btn btn-primary" id="btn-to-reveal">Open your love note 💌</button>
   </div>
 </section>
 
@@ -258,6 +319,9 @@
 
 const $ = id => document.getElementById(id);
 const firstName = n => (n && n.includes(' ')) ? n.split(' ')[0] : (n || 'Subject');
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+}[char]));
 
 // HYDRATION
 function setup() {
@@ -265,6 +329,15 @@ function setup() {
     console.warn("CONFIG not found! Using defaults.");
     window.CONFIG = { recipientName: "Meenal", senderName: "Vivek", quizData: [] };
   }
+  const params = new URLSearchParams(window.location.search);
+  const linkedName = params.get('name') || params.get('player');
+  const savedName = localStorage.getItem('loveExperimentPlayer');
+  const initialName = linkedName || savedName || '';
+  if (initialName) {
+    $('player-name').value = initialName;
+    $('landing-title').innerHTML = `Welcome, <span>${escapeHtml(firstName(initialName))}</span> 👋`;
+  }
+
   const rF = firstName(CONFIG.recipientName);
   const sF = firstName(CONFIG.senderName);
   document.querySelectorAll('.recipient-first').forEach(el => el.textContent = rF);
@@ -334,79 +407,67 @@ async function startTheatre(msgs, done) {
   done();
 }
 
-// GAME LOGIC
-$('btn-start').onclick = () => {
-  startTheatre(["Scanning DNA...", "Analyzing Charm Levels...", "Subject 100% Compatible."], () => {
-    showScreen('game');
-    runGame();
-  });
-};
+// LOVE GARDEN
+const flowerNotes = [
+  { emoji: '🌷', note: 'You make ordinary days feel a little more magical, {name}.' },
+  { emoji: '🌼', note: 'Your kindness has a way of blooming everywhere you go.' },
+  { emoji: '🌸', note: 'The world feels softer with someone like you in it.' },
+  { emoji: '🌻', note: 'You deserve all the little joys you give to everyone else.' },
+  { emoji: '💐', note: `${firstName(CONFIG.senderName)} is lucky to share this little universe with you.` }
+];
+let bloomedFlowers = 0;
 
-let score = 0;
-function runGame() {
-  score = 0;
-  let time = CONFIG.gameDuration || 25;
-  const wrap = $('game-canvas-wrap');
-  const iv = setInterval(() => {
-    const el = document.createElement('div');
-    el.className = 'floating-heart-el';
-    el.textContent = '❤️';
-    el.style.left = (Math.random() * 80 + 10) + 'vw';
-    el.style.bottom = '-50px';
-    el.onclick = () => { score++; $('score-display').textContent = score; el.remove(); };
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), 6000);
-  }, 800);
+document.querySelectorAll('.garden-bud').forEach((bud, index) => {
+  bud.onclick = () => {
+    if (bud.getAttribute('aria-pressed') === 'true') return;
+    const flower = flowerNotes[index];
+    bud.setAttribute('aria-pressed', 'true');
+    bud.setAttribute('aria-label', `${flower.emoji} Flower bloomed`);
+    bud.classList.add('bloomed');
+    bud.textContent = flower.emoji;
+    $('garden-note').textContent = flower.note.replaceAll('{name}', firstName(CONFIG.recipientName));
+    bloomedFlowers++;
+    $('garden-progress').style.width = `${bloomedFlowers / flowerNotes.length * 100}%`;
+    $('garden-progress').parentElement.setAttribute('aria-valuenow', String(bloomedFlowers));
 
-  const tIv = setInterval(() => {
-    time--;
-    $('timer-display').textContent = time;
-    if (time <= 0) {
-      clearInterval(iv); clearInterval(tIv);
-      $('result-score').textContent = score;
-      showScreen('result');
-      runResultLoop();
+    if (bloomedFlowers === flowerNotes.length) {
+      $('garden-title').textContent = `You made it bloom, ${firstName(CONFIG.recipientName)}!`;
+      $('garden-note').textContent = 'Five little flowers, five little reminders: you are very loved 💖';
+      $('btn-garden-finish').hidden = false;
     }
-  }, 1000);
-}
+  };
+});
 
-function runResultLoop() {
-  const msgs = ["Computing matching ratio...", "Consulting the stars...", "Result confirmed."];
-  let i = 0;
-  setInterval(() => {
-    if (i < msgs.length) $('result-loading').textContent = msgs[i++];
-  }, 1200);
-}
-
-// QUIZ LOGIC
-$('btn-to-quiz').onclick = () => {
-  showScreen('quiz');
-  renderQuiz(0);
+$('btn-garden-finish').onclick = () => {
+  $('garden-result').textContent =
+    `You helped all five flowers bloom, ${firstName(CONFIG.recipientName)}. ` +
+    `Keep this tiny garden as a reminder that ${firstName(CONFIG.senderName)} is thinking of you 🌷`;
+  showScreen('result');
 };
 
-let quizLog = [];
-function renderQuiz(idx) {
-  if (idx >= CONFIG.quizData.length) { showReveal(); return; }
-  const q = CONFIG.quizData[idx];
-  renderCharacters('quiz-stage', q.pose || 'default');
-  $('quiz-question').textContent = q.question;
-  $('quiz-sub').textContent = q.sub;
-  $('quiz-progress').style.width = ((idx / CONFIG.quizData.length) * 100) + '%';
-  
-  const opts = $('quiz-options');
-  opts.innerHTML = '';
-  q.options.forEach(o => {
-    const b = document.createElement('button');
-    b.className = 'btn btn-outline';
-    b.textContent = o.label;
-    b.onclick = () => {
-      quizLog.push({ q: q.question, a: o.label });
-      $('quiz-response').textContent = o.response;
-      setTimeout(() => renderQuiz(idx + 1), 2000);
-    };
-    opts.appendChild(b);
+$('name-form').onsubmit = (event) => {
+  event.preventDefault();
+  const playerName = $('player-name').value.trim().replace(/\s+/g, ' ');
+  if (!playerName) {
+    $('name-error').textContent = 'Your name makes the experiment work ✨';
+    $('player-name').focus();
+    return;
+  }
+
+  CONFIG.recipientName = playerName;
+  const rF = firstName(playerName);
+  localStorage.setItem('loveExperimentPlayer', playerName);
+  document.querySelectorAll('.recipient-first').forEach(el => el.textContent = rF);
+  $('landing-title').innerHTML = `Welcome, <span>${escapeHtml(rF)}</span> 👋`;
+  $('reveal-love').textContent = "I love you, " + rF + "!";
+  $('reveal-sig').textContent = '— ' + CONFIG.senderName;
+
+  startTheatre(["Scanning DNA...", "Analyzing Charm Levels...", `${rF} is 100% compatible! ✨`], () => {
+    showScreen('game');
   });
-}
+};
+
+$('btn-to-reveal').onclick = showReveal;
 
 function showReveal() {
   showScreen('reveal');
@@ -425,6 +486,13 @@ $('btn-yes2').onmousemove = (e) => {
   b.style.transform = `translate(${(Math.random()-0.5)*200}px, ${(Math.random()-0.5)*100}px)`;
   dodge++;
 };
+const dodgeYesButton = () => {
+  if (dodge > 5) return;
+  const b = $('btn-yes2');
+  b.style.transform = `translate(${(Math.random()-0.5)*140}px, ${(Math.random()-0.5)*70}px)`;
+  dodge++;
+};
+$('btn-yes2').ontouchstart = (event) => { event.preventDefault(); dodgeYesButton(); };
 
 const handleFinal = () => {
   $('modal').classList.remove('open');
@@ -437,18 +505,21 @@ $('btn-yes').onclick = handleFinal;
 $('btn-yes2').onclick = handleFinal;
 
 function launchConfetti() {
-  for (let i = 0; i < 100; i++) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const count = reduceMotion ? 20 : 70;
+  for (let i = 0; i < count; i++) {
     const c = document.createElement('div');
     c.className = 'confetti-piece';
-    c.style.cssText = `left:${Math.random()*100}vw; top:-10px; background:hsl(${Math.random()*360}, 70%, 60%); width:10px; height:10px; animation-duration:${Math.random()*3+2}s;`;
+    c.style.cssText = `left:${Math.random()*100}vw; top:-10px; background:hsl(${Math.random()*360}, 70%, 60%); width:${reduceMotion ? 6 : 8 + Math.random()*5}px; height:${reduceMotion ? 6 : 8 + Math.random()*5}px; animation-duration:${Math.random()*1.8+2}s;`;
     document.body.appendChild(c);
+    c.addEventListener('animationend', () => c.remove(), { once: true });
   }
 }
 
 async function sendEmail() {
   const body = JSON.stringify({
     subject: `🔬 Lab Report: ${CONFIG.recipientName} is in love!`,
-    html: `<h1>Experiment Success!</h1><p>Score: ${score}</p>`
+    html: `<h1>Experiment Success!</h1><p>Player: ${escapeHtml(CONFIG.recipientName)}</p><p>Garden flowers bloomed: ${bloomedFlowers}</p>`
   });
   try { await fetch(CONFIG.emailProxyUrl, { method: 'POST', body, headers: {'Content-Type': 'application/json'}}); } catch(e){}
 }
@@ -461,7 +532,16 @@ window.onload = setup;
   const c = $('hearts-canvas');
   const ctx = c.getContext('2d');
   let w, h;
-  window.onresize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+  window.onresize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    c.width = w * dpr;
+    c.height = h * dpr;
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
   window.onresize();
   const hearts = [];
   setInterval(() => {
